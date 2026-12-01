@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>My Shop — ZELVANI Digital Store</title>
+<link rel="stylesheet" href="/css/style.css">
+<style>
+  .seller-panel { background: #fff; border-radius: 12px; padding: 25px; margin-bottom: 25px; border: 1px solid var(--border); }
+  .seller-panel h3 { font-family: var(--serif); color: var(--navy); font-size: 1.5rem; margin-bottom: 15px; }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 15px; }
+  @media (max-width: 600px) { .form-row { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+
+<header>
+  <a href="/index.html" class="logo"><h1>ZELVANI</h1><span>SELLER DASHBOARD</span></a>
+  <div id="header-auth-area"></div>
+</header>
+
+<div class="container" style="max-width: 800px;">
+  
+  <div class="seller-panel">
+    <h3>Publish New Product</h3>
+    <form id="productForm">
+      <div class="form-row">
+        <div class="field">
+          <label>Product Name</label>
+          <input type="text" name="name" required placeholder="e.g., Air-Tight Glass Storage Jars">
+        </div>
+        <div class="field">
+          <label>Category</label>
+          <select name="category" style="width:100%; padding:12px; border:1px solid var(--border); border-radius:8px;">
+            <option>Storage</option>
+            <option>Cookware</option>
+            <option>Cutlery</option>
+            <option>Bowls & Plates</option>
+            <option>Cleaning</option>
+            <option>Bathroom</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Price (KES)</label>
+          <input type="number" name="price" required min="1" placeholder="e.g., 2500">
+        </div>
+        <div class="field">
+          <label>Stock Quantity</label>
+          <input type="number" name="stock" required min="1" value="10">
+        </div>
+      </div>
+      <div class="field">
+        <label>Description</label>
+        <textarea name="description" rows="3" style="width:100%; padding:12px; border:1px solid var(--border); border-radius:8px;" placeholder="Describe your product..."></textarea>
+      </div>
+      <div class="field">
+        <label>Product Photo</label>
+        <input type="file" name="image" accept="image/jpeg,image/png,image/webp" style="padding:10px; border:1px dashed var(--border); width:100%; border-radius:8px;">
+      </div>
+      <button type="submit" class="btn-gold" style="width:100%; margin-top:10px;">Publish Product</button>
+    </form>
+  </div>
+
+  <div class="seller-panel">
+    <h3>My Products</h3>
+    <div id="myProducts" style="overflow-x:auto;"></div>
+  </div>
+
+  <div class="seller-panel">
+    <h3>My Sales & Orders</h3>
+    <div id="myOrders" style="overflow-x:auto;"></div>
+  </div>
+
+</div>
+
+<script src="/js/api.js"></script>
+<script>
+(async () => {
+  const user = await currentUser();
+  if (!user || user.role !== 'seller') { 
+    alert('Seller access only'); location.href = '/login.html'; return; 
+  }
+
+  document.getElementById('header-auth-area').innerHTML = `
+    <div style="display:flex; align-items:center; gap:15px;">
+      <span style="font-size:0.9rem; font-weight:600; color:var(--navy);">${user.name}</span>
+      <button onclick="location.href='/index.html'" class="btn-gold" style="padding:8px 16px; font-size:0.8rem;">View Shop</button>
+      <button onclick="logout()" style="background:none; border:none; color:var(--danger); font-size:0.85rem; cursor:pointer;">Logout</button>
+    </div>
+  `;
+
+  document.getElementById('productForm').onsubmit = addProduct;
+  loadProducts();
+  loadOrders();
+})();
+
+async function logout() {
+  await API.post('/api/auth/logout', {});
+  location.href = '/login.html';
+}
+
+async function addProduct(e) {
+  e.preventDefault();
+  const btn = e.target.querySelector('button[type="submit"]');
+  btn.textContent = 'Publishing...';
+  btn.disabled = true;
+
+  const fd = new FormData(e.target);
+  try {
+    await API.post('/api/products', fd);
+    toast('Product published successfully!', 'ok');
+    e.target.reset();
+    loadProducts();
+  } catch (err) {
+    toast(err.message, 'err');
+  } finally {
+    btn.textContent = 'Publish Product';
+    btn.disabled = false;
+  }
+}
+
+async function loadProducts() {
+  const items = await API.get('/api/products/mine');
+  const box = document.getElementById('myProducts');
+  if (!items.length) { box.innerHTML = '<p style="color:var(--muted);">You have not added any products yet.</p>'; return; }
+
+  box.innerHTML = `<table><thead><tr><th>Photo</th><th>Name</th><th>Price</th><th>Stock</th><th>Action</th></tr></thead><tbody>
+    ${items.map(p => `<tr>
+      <td>${p.image_path ? `<img src="${p.image_path}" style="width:50px;height:50px;object-fit:cover;border-radius:6px;">` : 'No image'}</td>
+      <td style="font-weight:600;">${p.name}</td>
+      <td>KES ${p.price.toLocaleString()}</td>
+      <td>${p.stock}</td>
+      <td>
+        <button onclick="deleteProduct(${p.id})" style="background:var(--danger); color:#fff; border:none; padding:6px 12px; border-radius:6px; font-size:0.8rem; cursor:pointer;">Delete</button>
+      </td>
+    </tr>`).join('')}
+  </tbody></table>`;
+}
+
+async function deleteProduct(id) {
+  if (!confirm('Delete this product?')) return;
+  await API.del(`/api/products/${id}`);
+  loadProducts();
+}
+
+async function loadOrders() {
+  const res = await API.get('/api/orders/seller');
+  const box = document.getElementById('myOrders');
+  
+  if (!res.orders.length) { box.innerHTML = '<p style="color:var(--muted);">No sales yet.</p>'; return; }
+
+  box.innerHTML = `
+    <div style="margin-bottom:15px; display:flex; gap:15px;">
+      <div style="background:#f8fafc; padding:10px 20px; border-radius:8px;"><strong>Total Revenue:</strong> KES ${res.summary.revenue.toLocaleString()}</div>
+      <div style="background:#f8fafc; padding:10px 20px; border-radius:8px;"><strong>Orders:</strong> ${res.summary.paid_orders}</div>
+    </div>
+    <table><thead><tr><th>Order</th><th>Product</th><th>Amount</th><th>Status</th></tr></thead><tbody>
+    ${res.orders.map(o => `<tr>
+      <td>#${o.order_id}</td>
+      <td>${o.product_name} (x${o.quantity})</td>
+      <td style="font-weight:600; color:var(--navy);">KES ${o.line_total.toLocaleString()}</td>
+      <td><span class="pill ${o.status === 'paid' ? 'paid' : 'pending'}">${o.status}</span></td>
+    </tr>`).join('')}
+  </tbody></table>`;
+}
+</script>
+</body>
+</html>

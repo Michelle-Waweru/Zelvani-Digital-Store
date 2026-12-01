@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Admin Dashboard — ZELVANI Digital Store</title>
+<link rel="stylesheet" href="/css/style.css">
+<style>
+  /* Admin Specific Layout */
+  body { background: #f4f7f6; display: flex; min-height: 100vh; margin: 0; padding: 0; }
+  
+  /* Sidebar */
+  .admin-sidebar {
+    width: 250px; background: #1e293b; color: #fff; display: flex; flex-direction: column;
+    position: fixed; top: 0; bottom: 0; left: 0; padding: 20px 0; z-index: 100;
+  }
+  .admin-logo { font-family: var(--serif); font-size: 1.5rem; text-align: center; margin-bottom: 30px; color: var(--gold); }
+  .admin-nav { display: flex; flex-direction: column; gap: 5px; padding: 0 15px; }
+  .admin-nav a {
+    color: #cbd5e1; text-decoration: none; padding: 12px 15px; border-radius: 8px;
+    font-size: 0.95rem; font-weight: 500; transition: 0.2s; display: flex; align-items: center; gap: 10px;
+  }
+  .admin-nav a:hover, .admin-nav a.active { background: #334155; color: #fff; }
+  
+  /* Main Content */
+  .admin-main {
+    margin-left: 250px; flex: 1; padding: 30px; width: calc(100% - 250px);
+  }
+  
+  .admin-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; }
+  .admin-header h1 { font-size: 1.8rem; font-weight: 700; color: #1e293b; margin: 0; }
+  .admin-user { display: flex; align-items: center; gap: 15px; }
+  
+  /* Cards */
+  .stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; margin-bottom: 30px; }
+  .stat-card { background: #fff; padding: 20px; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.03); border-left: 4px solid var(--green); }
+  .stat-card h4 { color: #64748b; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 10px; }
+  .stat-card .value { font-size: 2rem; font-weight: 800; color: #1e293b; }
+
+  .admin-panel { background: #fff; border-radius: 12px; padding: 25px; box-shadow: 0 2px 10px rgba(0,0,0,0.03); margin-bottom: 30px; }
+  .admin-panel h2 { font-size: 1.2rem; color: #1e293b; margin-bottom: 20px; border-bottom: 1px solid #e2e8f0; padding-bottom: 15px; }
+  
+  table { width: 100%; border-collapse: collapse; }
+  th, td { padding: 15px; text-align: left; border-bottom: 1px solid #e2e8f0; font-size: 0.9rem; }
+  th { color: #64748b; font-weight: 600; background: #f8fafc; }
+  
+  @media (max-width: 768px) {
+    body { flex-direction: column; }
+    .admin-sidebar { width: 100%; position: relative; padding: 15px; flex-direction: row; overflow-x: auto; }
+    .admin-logo { display: none; }
+    .admin-nav { flex-direction: row; padding: 0; }
+    .admin-main { margin-left: 0; width: 100%; padding: 15px; }
+    .admin-header { flex-direction: column; align-items: flex-start; gap: 15px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Admin Sidebar -->
+<div class="admin-sidebar">
+  <div class="admin-logo">ZELVANI ADMIN</div>
+  <div class="admin-nav">
+    <a href="#" class="active" onclick="showTab('dashboard')">Dashboard</a>
+    <a href="#" onclick="showTab('products')">Manage Products</a>
+    <a href="#" onclick="showTab('orders')">Customer Orders</a>
+    <a href="/index.html" target="_blank">View Live Store ↗</a>
+    <a href="#" onclick="handleLogout()" style="color: #f87171; margin-top: auto;">Log Out</a>
+  </div>
+</div>
+
+<!-- Main Content -->
+<div class="admin-main">
+  
+  <div class="admin-header">
+    <h1 id="pageTitle">Dashboard Overview</h1>
+    <div class="admin-user">
+      <span style="font-weight: 600; color: #1e293b;">Admin Mode</span>
+    </div>
+  </div>
+
+  <!-- DASHBOARD TAB -->
+  <div id="tab-dashboard">
+    <div class="stat-grid" id="statsGrid"></div>
+    <div class="admin-panel">
+      <h2>Recent Activity</h2>
+      <p style="color: #64748b; font-size: 0.9rem;">Select "Customer Orders" from the sidebar to view recent transactions.</p>
+    </div>
+  </div>
+
+  <!-- PRODUCTS TAB -->
+  <div id="tab-products" style="display: none;">
+    <div class="admin-panel">
+      <h2>Add New Product</h2>
+      <form id="productForm" style="display: grid; gap: 15px; max-width: 600px;">
+        <div class="field">
+          <label>Product Name</label>
+          <input type="text" name="name" required style="width:100%; padding:10px; border:1px solid #ccc; border-radius:6px;">
+        </div>
+        <div class="field">
+          <label>Category</label>
+          <select name="category" style="width:100%; padding:10px; border:1px solid #ccc; border-radius:6px;">
+            <option>Cookware</option><option>Storage</option><option>Cutlery</option>
+            <option>Bowls & Plates</option><option>Electronics</option><option>Kitchen Appliances</option>
+          </select>
+        </div>
+        <div style="display: flex; gap: 15px;">
+          <div class="field" style="flex: 1;">
+            <label>Price (KES)</label>
+            <input type="number" name="price" required style="width:100%; padding:10px; border:1px solid #ccc; border-radius:6px;">
+          </div>
+          <div class="field" style="flex: 1;">
+            <label>Stock</label>
+            <input type="number" name="stock" required value="10" style="width:100%; padding:10px; border:1px solid #ccc; border-radius:6px;">
+          </div>
+        </div>
+        <div class="field">
+          <label>Description</label>
+          <textarea name="description" rows="3" style="width:100%; padding:10px; border:1px solid #ccc; border-radius:6px;"></textarea>
+        </div>
+        <div class="field">
+          <label>Image</label>
+          <input type="file" name="image" accept="image/*" style="width:100%;">
+        </div>
+        <button type="submit" class="btn-primary" style="padding: 12px; justify-content: center;">Publish Product</button>
+      </form>
+    </div>
+
+    <div class="admin-panel">
+      <h2>Current Products</h2>
+      <div id="productList" style="overflow-x: auto;">Loading...</div>
+    </div>
+  </div>
+
+  <!-- ORDERS TAB -->
+  <div id="tab-orders" style="display: none;">
+    <div class="admin-panel">
+      <h2>All Customer Orders</h2>
+      <div id="ordersList" style="overflow-x: auto;">Loading...</div>
+    </div>
+  </div>
+
+</div>
+
+<script src="/js/api.js"></script>
+<script>
+(async function init() {
+  const user = await currentUser();
+  if (!user || user.role !== 'admin') { 
+    alert('Unauthorized Access'); location.href = '/login.html'; return; 
+  }
+
+  document.getElementById('productForm').onsubmit = addProduct;
+  loadStats();
+  loadProducts();
+  loadOrders();
+})();
+
+async function handleLogout() {
+  await API.post('/api/auth/logout', {});
+  location.href = '/login.html';
+}
+
+function showTab(tab) {
+  document.querySelectorAll('.admin-nav a').forEach(a => a.classList.remove('active'));
+  event.target.classList.add('active');
+
+  document.getElementById('tab-dashboard').style.display = 'none';
+  document.getElementById('tab-products').style.display = 'none';
+  document.getElementById('tab-orders').style.display = 'none';
+
+  document.getElementById('tab-' + tab).style.display = 'block';
+  
+  const titles = { dashboard: 'Dashboard Overview', products: 'Manage Products', orders: 'Customer Orders' };
+  document.getElementById('pageTitle').textContent = titles[tab];
+}
+
+async function loadStats() {
+  try {
+    const s = await API.get('/api/admin/stats');
+    document.getElementById('statsGrid').innerHTML = `
+      <div class="stat-card">
+        <h4>Total Revenue</h4>
+        <div class="value">KES ${Number(s.revenue).toLocaleString()}</div>
+      </div>
+      <div class="stat-card" style="border-color: #3b82f6;">
+        <h4>Paid Orders</h4>
+        <div class="value">${s.paidOrders}</div>
+      </div>
+      <div class="stat-card" style="border-color: #f59e0b;">
+        <h4>Active Products</h4>
+        <div class="value">${s.products}</div>
+      </div>
+      <div class="stat-card" style="border-color: #8b5cf6;">
+        <h4>Total Customers</h4>
+        <div class="value">${s.buyers}</div>
+      </div>
+    `;
+  } catch (err) { console.error(err); }
+}
+
+async function addProduct(e) {
+  e.preventDefault();
+  const btn = e.target.querySelector('button[type="submit"]');
+  btn.textContent = 'Publishing...'; btn.disabled = true;
+
+  const fd = new FormData(e.target);
+  try {
+    await API.post('/api/products', fd);
+    toast('Product published!', 'ok');
+    e.target.reset();
+    loadProducts(); loadStats();
+  } catch (err) {
+    toast(err.message, 'err');
+  } finally {
+    btn.textContent = 'Publish Product'; btn.disabled = false;
+  }
+}
+
+async function loadProducts() {
+  try {
+    const items = await API.get('/api/products'); 
+    const box = document.getElementById('productList');
+    if (!items.length) { box.innerHTML = '<p>No products yet.</p>'; return; }
+
+    box.innerHTML = `<table><thead><tr><th>Image</th><th>Name</th><th>Price</th><th>Stock</th><th>Action</th></tr></thead><tbody>
+      ${items.map(p => `<tr>
+        <td>${p.image_path ? `<img src="${p.image_path}" style="width:40px;height:40px;object-fit:cover;border-radius:6px;">` : 'None'}</td>
+        <td style="font-weight:600;">${p.name}</td>
+        <td>KES ${Number(p.price).toLocaleString()}</td>
+        <td>${p.stock}</td>
+        <td><button onclick="deleteProduct(${p.id})" style="background:#ef4444; color:#fff; border:none; padding:6px 12px; border-radius:6px; cursor:pointer;">Delete</button></td>
+      </tr>`).join('')}
+    </tbody></table>`;
+  } catch (err) { console.error(err); }
+}
+
+async function deleteProduct(id) {
+  if (!confirm('Delete this product?')) return;
+  await API.del(`/api/products/${id}`);
+  loadProducts(); loadStats();
+}
+
+async function loadOrders() {
+  try {
+    const rows = await API.get('/api/admin/transactions');
+    const box = document.getElementById('ordersList');
+    if (!rows.length) { box.innerHTML = '<p>No transactions yet.</p>'; return; }
+
+    box.innerHTML = `<table><thead><tr><th>Order</th><th>Customer</th><th>Amount</th><th>Status</th><th>Receipt</th></tr></thead><tbody>
+      ${rows.map(r => `<tr>
+        <td>#${r.order_id}</td>
+        <td>
+          <strong>${r.buyer}</strong><br>
+          <span style="font-size:0.8rem; color:var(--green); font-weight:600;">${r.buyer_phone}</span><br>
+          <span style="font-size:0.8rem; color:#64748b;">${r.county || 'No county'}</span>
+        </td>
+        <td style="font-weight:700;">KES ${Number(r.total).toLocaleString()}</td>
+        <td><span class="pill ${r.payment_status === 'success' ? 'paid' : 'pending'}">${r.payment_status || 'pending'}</span></td>
+        <td style="font-family:monospace;">${r.mpesa_receipt || '—'}</td>
+      </tr>`).join('')}
+    </tbody></table>`;
+  } catch (err) { console.error(err); }
+}
+</script>
+</body>
+</html>

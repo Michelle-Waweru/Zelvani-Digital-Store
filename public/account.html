@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>My Account — ZELVANI Digital Store</title>
+<link rel="stylesheet" href="/css/style.css">
+<style>
+  body { background: var(--bg); }
+  
+  .account-header {
+    background: var(--card); border-radius: 16px; padding: 25px;
+    margin: 20px; border: 1px solid var(--border); position: relative;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.02);
+  }
+  
+  .profile-row { display: flex; align-items: center; gap: 15px; margin-bottom: 20px; }
+  .avatar { 
+    width: 65px; height: 65px; border-radius: 50%; 
+    background: var(--green); color: white; 
+    display: flex; align-items: center; justify-content: center; 
+    font-size: 1.8rem; font-weight: bold; 
+  }
+  .profile-info h2 { font-size: 1.3rem; margin: 0; font-weight: 700; color: var(--text); }
+  .profile-info span { font-size: 0.85rem; color: var(--muted); }
+  
+  .settings-btn { 
+    position: absolute; top: 25px; right: 25px; 
+    background: var(--bg); border: none; padding: 10px; 
+    border-radius: 50%; color: var(--muted); cursor: pointer; 
+  }
+  
+  .header-stats { 
+    display: flex; justify-content: space-around; 
+    border-top: 1px solid var(--border); padding-top: 20px; 
+  }
+  .stat-item { 
+    text-align: center; font-size: 0.8rem; font-weight: 600; 
+    display: flex; flex-direction: column; align-items: center; 
+    gap: 8px; color: var(--text); text-decoration: none; 
+  }
+  .stat-item svg { width: 24px; height: 24px; color: var(--green); }
+
+  .light-card { 
+    background: var(--card); margin: 15px 20px; 
+    border-radius: 16px; padding: 20px; border: 1px solid var(--border); 
+  }
+  .light-card h3 { 
+    font-size: 1.1rem; margin-bottom: 20px; 
+    display: flex; justify-content: space-between; align-items: center; 
+    color: var(--text); font-weight: 700;
+  }
+  .light-card h3 a { font-size: 0.85rem; color: var(--muted); text-decoration: none; font-weight: 500; }
+
+  .icon-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; text-align: center; }
+  .icon-item { 
+    display: flex; flex-direction: column; align-items: center; gap: 8px; 
+    font-size: 0.75rem; color: var(--muted); text-decoration: none; font-weight: 500; 
+  }
+  .icon-item svg { width: 24px; height: 24px; color: var(--green); }
+  
+  .section-title { text-align: center; margin: 25px 0 15px; font-family: var(--serif); font-size: 1.4rem; color: var(--text); }
+  .product-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px; padding: 0 20px; }
+  .product-card { background: var(--card); border-radius: 12px; overflow: hidden; text-decoration: none; color: var(--text); display: flex; flex-direction: column; border: 1px solid var(--border); }
+  .product-card img { width: 100%; height: 150px; object-fit: cover; }
+  .product-card .p-info { padding: 12px; flex: 1; display: flex; flex-direction: column; }
+  .product-card .p-name { font-size: 0.9rem; font-weight: 600; margin-bottom: 8px; display: -webkit-box; line-clamp: 2; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .product-card .p-price { color: var(--green); font-weight: 700; font-size: 1.1rem; margin-top: auto; }
+</style>
+</head>
+<body>
+
+<div class="account-header" id="headerSection">
+  <!-- Loaded by JS -->
+</div>
+
+<div class="light-card">
+  <h3>My Orders <a href="#" onclick="openOrders('all', 'All Orders')">View All ></a></h3>
+  <div class="icon-grid">
+    <a href="#" onclick="openOrders('unpaid', 'Unpaid Orders')" class="icon-item">
+      <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+      Unpaid
+    </a>
+    <a href="#" onclick="openOrders('pending', 'To be Shipped')" class="icon-item">
+      <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path></svg>
+      To be<br>Shipped
+    </a>
+    <a href="#" onclick="openOrders('paid', 'Shipped')" class="icon-item">
+      <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="1" y="3" width="15" height="13"></rect><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon><circle cx="5.5" cy="18.5" r="2.5"></circle><circle cx="18.5" cy="18.5" r="2.5"></circle></svg>
+      Shipped
+    </a>
+    <a href="#" onclick="openOrders('paid', 'To be Reviewed')" class="icon-item">
+      <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg>
+      To be<br>Reviewed
+    </a>
+    <a href="#" onclick="alert('Return/Refund process initiated. Customer service will contact you.')" class="icon-item">
+      <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+      Return/<br>Refund
+    </a>
+  </div>
+</div>
+
+<div class="light-card">
+  <h3>My Services</h3>
+  <div class="icon-grid" style="grid-template-columns: repeat(4, 1fr);">
+    <a href="#" onclick="openAddress()" class="icon-item">
+      <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+      Address<br>Book
+    </a>
+    <a href="#" onclick="alert('You have not reviewed any products yet.')" class="icon-item">
+      <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg>
+      My<br>Reviews
+    </a>
+    <a href="#" onclick="alert('FAQ: We deliver countrywide within 2-3 days. Payments are via M-Pesa only.')" class="icon-item">
+      <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+      FAQ
+    </a>
+    <a href="https://wa.me/254759927503" target="_blank" class="icon-item">
+      <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
+      Customer<br>Service
+    </a>
+  </div>
+</div>
+
+<h3 class="section-title">You may also like</h3>
+<div class="product-grid" id="recommendedProducts"></div>
+
+<!-- Bottom Navigation -->
+<div class="bottom-nav">
+  <a href="/index.html" class="nav-item">
+    <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+    <span>Home</span>
+  </a>
+  <a href="/browse.html" class="nav-item">
+    <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+    <span>Browse</span>
+  </a>
+  <a href="/search.html" class="nav-item">
+    <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+    <span>Search</span>
+  </a>
+  <a href="/cart.html" class="nav-item">
+    <div style="position: relative;">
+      <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path></svg>
+      <span id="navCartCount" style="position:absolute; top:-8px; right:-10px; background:var(--green); color:#fff; border-radius:50%; padding:2px 6px; font-size:0.6rem; font-weight:bold;">0</span>
+    </div>
+    <span>Cart</span>
+  </a>
+  <a href="/account.html" class="nav-item active">
+    <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+    <span>Account</span>
+  </a>
+</div>
+
+<!-- Order List Modal -->
+<div id="orderListModal" class="modal">
+  <div class="box" style="max-width: 500px;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px;">
+      <h3 id="orderListTitle" style="font-family:var(--serif); font-size:1.5rem;">My Orders</h3>
+      <button onclick="document.getElementById('orderListModal').classList.remove('show')" style="background:none; border:none; font-size:1.5rem; cursor:pointer;">&times;</button>
+    </div>
+    <div id="orderListBody" style="max-height: 60vh; overflow-y:auto;"></div>
+  </div>
+</div>
+
+<!-- Address Book Modal -->
+<div id="addressModal" class="modal">
+  <div class="box" style="max-width: 400px;">
+    <h3 style="font-family:var(--serif); font-size:1.5rem; margin-bottom:15px;">Delivery Address</h3>
+    <div class="field">
+      <label>Phone Number</label>
+      <input type="text" id="userPhone" placeholder="07XX XXX XXX">
+    </div>
+    <div class="field" style="margin-top:15px;">
+      <label>Default County</label>
+      <select id="userCounty" style="width:100%; padding:12px; border:1px solid var(--border); border-radius:8px;">
+        <option value="">Select county...</option>
+        <option value="Nairobi">Nairobi</option>
+        <option value="Mombasa">Mombasa</option>
+        <option value="Kisumu">Kisumu</option>
+        <option value="Nakuru">Nakuru</option>
+        <option value="Kiambu">Kiambu</option>
+      </select>
+    </div>
+    <button class="btn-primary" onclick="saveAddress()" style="width:100%; justify-content:center; margin-top:20px;">Save Address</button>
+    <button onclick="document.getElementById('addressModal').classList.remove('show')" style="width:100%; margin-top:10px; padding:12px; background:var(--bg); border:1px solid var(--border); border-radius:8px; cursor:pointer;">Cancel</button>
+  </div>
+</div>
+
+<!-- Wishlist & Recently Viewed Modal -->
+<div id="listModal" class="modal">
+  <div class="box" style="max-width: 500px;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px;">
+      <h3 id="listModalTitle" style="font-family:var(--serif); font-size:1.5rem;">My List</h3>
+      <button onclick="document.getElementById('listModal').classList.remove('show')" style="background:none; border:none; font-size:1.5rem; cursor:pointer;">&times;</button>
+    </div>
+    <div id="listModalBody" style="max-height: 60vh; overflow-y:auto;"></div>
+  </div>
+</div>
+
+<script src="/js/api.js"></script>
+<script>
+(async function init() {
+  const user = await currentUser();
+  if (!user) { location.href = '/login.html'; return; }
+
+  const initial = user.name.charAt(0).toUpperCase();
+  document.getElementById('headerSection').innerHTML = `
+    <div class="profile-row">
+      <div class="avatar">${initial}</div>
+      <div class="profile-info">
+        <h2>${user.name}</h2>
+        <span>${user.email}</span>
+      </div>
+    </div>
+    <button class="settings-btn" onclick="alert('Account Settings coming soon!')">
+      <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+    </button>
+    <div class="header-stats">
+      <a href="#" onclick="openWishlist()" class="stat-item">
+        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>
+        My Wishlist
+      </a>
+      <a href="#" onclick="alert('You are already following ZELVANI Digital Store!')" class="stat-item">
+        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+        Followed Stores
+      </a>
+      <a href="#" onclick="openRecentlyViewed()" class="stat-item">
+        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+        Recently Viewed
+      </a>
+    </div>
+  `;
+
+  const updateCartCount = () => {
+    const c = document.getElementById('navCartCount');
+    if (c) c.textContent = Cart.count();
+  };
+  updateCartCount();
+  document.addEventListener('cart:changed', updateCartCount);
+
+  try {
+    const products = await API.get('/api/products');
+    const recommended = products.slice(0, 4); 
+    if (recommended.length) {
+      document.getElementById('recommendedProducts').innerHTML = recommended.map((p) => `
+        <a href="/product.html?id=${p.id}" class="product-card">
+          ${p.image_path ? `<img src="${p.image_path}" alt="${p.name}">` : `<div style="height:150px; background:var(--bg);"></div>`}
+          <div class="p-info">
+            <div class="p-name">${p.name}</div>
+            <div class="p-price">KSh ${Number(p.price).toLocaleString()}</div>
+          </div>
+        </a>
+      `).join('');
+    }
+  } catch (err) { console.error(err); }
+})();
+
+// --- MY ORDERS & PAY NOW ---
+async function openOrders(status, title) {
+  document.getElementById('orderListTitle').textContent = title;
+  document.getElementById('orderListBody').innerHTML = '<p style="text-align:center; padding:20px;">Loading...</p>';
+  document.getElementById('orderListModal').classList.add('show');
+
+  try {
+    const endpoint = status === 'all' ? '/api/orders/mine' : `/api/orders/status/${status}`;
+    const orders = await API.get(endpoint);
+    
+    if (!orders.length) {
+      document.getElementById('orderListBody').innerHTML = `<p style="text-align:center; color:var(--muted); padding:20px;">No ${title.toLowerCase()} found.</p>`;
+      return;
+    }
+
+    document.getElementById('orderListBody').innerHTML = orders.map(o => `
+      <div style="border:1px solid var(--border); border-radius:8px; padding:12px; margin-bottom:10px;">
+        <div style="display:flex; justify-content:space-between; font-weight:700; margin-bottom:8px;">
+          <span>Order #${o.id}</span>
+          <span style="color:var(--green);">KES ${Number(o.total).toLocaleString()}</span>
+        </div>
+        <div style="font-size:0.8rem; color:var(--muted); margin-bottom:8px;">${new Date(o.created_at).toLocaleDateString()}</div>
+        ${o.items.map(i => `<div style="font-size:0.9rem;">${i.quantity} x ${i.name}</div>`).join('')}
+        ${o.mpesa_receipt ? `<div style="font-size:0.8rem; color:var(--green); margin-top:5px;">Receipt: ${o.mpesa_receipt}</div>` : ''}
+        
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-top:10px;">
+          <span style="font-size:0.8rem; font-weight:600; color:${o.status === 'paid' ? 'var(--green)' : 'var(--danger)'}; text-transform:uppercase;">${o.status}</span>
+          
+          ${(o.status === 'inquiry' || o.status === 'pending') ? `
+            <button onclick="payOrder(${o.id})" style="background:var(--green); color:#fff; border:none; padding:8px 16px; border-radius:6px; font-weight:600; cursor:pointer;">Pay Now</button>
+          ` : ''}
+        </div>
+      </div>
+    `).join('');
+  } catch (err) {
+    document.getElementById('orderListBody').innerHTML = `<p style="text-align:center; color:var(--danger); padding:20px;">Failed to load orders.</p>`;
+  }
+}
+
+async function payOrder(orderId) {
+  const phone = prompt("Enter your M-Pesa phone number to pay:");
+  if (!phone) return;
+
+  try {
+    const res = await API.post(`/api/orders/pay/${orderId}`, { phone });
+    alert(res.message || "STK Push sent! Check your phone to enter PIN.");
+  } catch (err) {
+    alert(err.message);
+  }
+}
+
+// --- ADDRESS BOOK ---
+function openAddress() {
+  document.getElementById('userPhone').value = localStorage.getItem('userPhone') || '';
+  document.getElementById('userCounty').value = localStorage.getItem('userCounty') || '';
+  document.getElementById('addressModal').classList.add('show');
+}
+
+function saveAddress() {
+  const phone = document.getElementById('userPhone').value;
+  const county = document.getElementById('userCounty').value;
+  if (!phone || !county) return alert('Please fill in both phone and county');
+  localStorage.setItem('userPhone', phone);
+  localStorage.setItem('userCounty', county);
+  document.getElementById('addressModal').classList.remove('show');
+  alert('Address saved successfully!');
+}
+
+// --- WISHLIST & RECENTLY VIEWED ---
+function openWishlist() {
+  const wishlist = JSON.parse(localStorage.getItem('wishlist')) || [];
+  showListModal('My Wishlist', wishlist, 'wishlist');
+}
+
+function openRecentlyViewed() {
+  const recent = JSON.parse(localStorage.getItem('recentlyViewed')) || [];
+  showListModal('Recently Viewed', recent, 'recent');
+}
+
+function showListModal(title, items, type) {
+  document.getElementById('listModalTitle').textContent = title;
+  const body = document.getElementById('listModalBody');
+
+  if (!items.length) {
+    body.innerHTML = `<p style="text-align:center; color:var(--muted); padding:20px;">Your ${title.toLowerCase()} is empty.</p>`;
+    document.getElementById('listModal').classList.add('show');
+    return;
+  }
+
+  body.innerHTML = items.map(item => `
+    <div style="display:flex; align-items:center; gap:15px; padding:10px 0; border-bottom:1px solid var(--border);">
+      <a href="/product.html?id=${item.id}">
+        ${item.image_path ? `<img src="${item.image_path}" style="width:50px; height:50px; object-fit:cover; border-radius:8px;">` : ''}
+      </a>
+      <div style="flex:1;">
+        <a href="/product.html?id=${item.id}" style="font-weight:600; color:var(--text); text-decoration:none;">${item.name}</a>
+        <div style="color:var(--green); font-weight:700;">KES ${Number(item.price).toLocaleString()}</div>
+      </div>
+      ${type === 'wishlist' ? `<button onclick="removeFromWishlist(${item.id})" style="background:none; border:none; color:var(--danger); font-size:1.2rem; cursor:pointer;">&times;</button>` : ''}
+    </div>
+  `).join('');
+
+  document.getElementById('listModal').classList.add('show');
+}
+
+function removeFromWishlist(id) {
+  let wishlist = JSON.parse(localStorage.getItem('wishlist')) || [];
+  wishlist = wishlist.filter(item => item.id !== id);
+  localStorage.setItem('wishlist', JSON.stringify(wishlist));
+  openWishlist();
+}
+</script>
+</body>
+</html>

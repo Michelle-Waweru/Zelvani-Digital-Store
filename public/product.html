@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Product Details — ZELVANI Digital Store</title>
+<link rel="stylesheet" href="/css/style.css">
+<style>
+  .product-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; margin-top: 30px; }
+  @media (max-width: 768px) { .product-layout { grid-template-columns: 1fr; gap: 20px; } }
+  .product-image { width: 100%; border-radius: 16px; overflow: hidden; background: #f3f4f6; }
+  .product-image img { width: 100%; height: auto; display: block; }
+  .product-info .price { font-size: 1.8rem; font-weight: 700; color: var(--green); margin-bottom: 20px; }
+  .product-info .desc { color: var(--muted); line-height: 1.6; margin-bottom: 25px; }
+  .reviews-section { background: #fff; padding: 25px; border-radius: 16px; border: 1px solid var(--border); margin-top: 40px; }
+  .review { border-bottom: 1px solid var(--border); padding: 15px 0; }
+  .review:last-child { border-bottom: none; }
+  .stars { color: #f59e0b; margin-bottom: 5px; }
+</style>
+</head>
+<body>
+
+<header>
+  <a href="/index.html" class="logo">ZELVANI</a>
+  <div class="header-icons" id="header-auth-area"></div>
+</header>
+
+<div class="container" style="margin-bottom: 60px;">
+  <!-- Product Details injected here -->
+  <div id="productDetails"><p style="text-align:center; padding:50px;">Loading product...</p></div>
+
+  <!-- Recommended Products -->
+  <div class="section-header" style="margin-top: 50px;">
+    <div>
+      <h3>You might also like</h3>
+      <p>Similar products</p>
+    </div>
+  </div>
+  <div id="recommendedProducts" class="grid"></div>
+</div>
+
+<!-- Bottom Navigation -->
+<div class="bottom-nav">
+  <a href="/index.html" class="nav-item">
+    <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+    <span>Home</span>
+  </a>
+  <a href="#" class="nav-item">
+    <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+    <span>Browse</span>
+  </a>
+  <a href="#" class="nav-item">
+    <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+    <span>Search</span>
+  </a>
+  <a href="/cart.html" class="nav-item">
+    <div style="position: relative;">
+      <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path></svg>
+      <span id="navCartCount" class="badge" style="position:absolute; top:-8px; right:-10px; background:var(--green); color:#fff; border-radius:50%; padding:2px 6px; font-size:0.6rem;">0</span>
+    </div>
+    <span>Cart</span>
+  </a>
+  <a href="/login.html" class="nav-item">
+    <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+    <span>Account</span>
+  </a>
+</div>
+
+<script src="/js/api.js"></script>
+<script>
+// Track Recently Viewed
+function saveToRecentlyViewed(product) {
+  let recent = JSON.parse(localStorage.getItem('recentlyViewed')) || [];
+  recent = recent.filter(item => item.id !== product.id);
+  recent.unshift({ id: product.id, name: product.name, price: product.price, image_path: product.image_path });
+  recent = recent.slice(0, 4);
+  localStorage.setItem('recentlyViewed', JSON.stringify(recent));
+}
+
+// Add to Wishlist
+function toggleWishlist(id, name, price, image_path) {
+  let wishlist = JSON.parse(localStorage.getItem('wishlist')) || [];
+  const exists = wishlist.find(item => item.id === id);
+  
+  if (exists) {
+    wishlist = wishlist.filter(item => item.id !== id);
+    toast('Removed from Wishlist', 'ok');
+  } else {
+    wishlist.push({ id, name, price, image_path });
+    toast('Added to Wishlist!', 'ok');
+  }
+  localStorage.setItem('wishlist', JSON.stringify(wishlist));
+}
+
+// Header function
+async function renderHeader() {
+  const user = await currentUser();
+  const el = document.getElementById('header-auth-area');
+  if (!el) return user;
+
+  el.innerHTML = `
+    <button class="icon-btn" onclick="window.location.href='/cart.html'" style="display:flex; align-items:center; gap:8px; font-weight:600;">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path><line x1="3" y1="6" x2="21" y2="6"></line><path d="M16 10a4 4 0 0 1-8 0"></path></svg>
+      Cart <span id="cartCount">${Cart.count()}</span>
+    </button>
+    <button class="icon-btn" onclick="window.location.href='/index.html'" style="margin-left:15px; font-weight:600;">
+      Back to Shop
+    </button>
+  `;
+
+  const updateCount = () => {
+    const c1 = document.getElementById('cartCount');
+    const c2 = document.getElementById('navCartCount');
+    if (c1) c1.textContent = Cart.count();
+    if (c2) c2.textContent = Cart.count();
+  };
+  
+  updateCount();
+  document.addEventListener('cart:changed', updateCount);
+
+  return user;
+}
+
+// Main Page Logic
+(async function init() {
+  await renderHeader(); 
+
+  const urlParams = new URLSearchParams(window.location.search);
+  const productId = urlParams.get('id');
+
+  if (!productId) {
+    document.getElementById('productDetails').innerHTML = '<p style="text-align:center;">Product not found.</p>';
+    return;
+  }
+
+  try {
+    const { product, recommended } = await API.get(`/api/products/${productId}`);
+    saveToRecentlyViewed(product);
+    renderProductDetails(product);
+    renderRecommended(recommended);
+  } catch (err) {
+    document.getElementById('productDetails').innerHTML = '<p style="text-align:center; color:var(--danger);">Failed to load product. It might have been deleted.</p>';
+  }
+})();
+
+function renderProductDetails(p) {
+  const box = document.getElementById('productDetails');
+  box.innerHTML = `
+    <div class="product-layout">
+      <div class="product-image">
+        ${p.image_path 
+          ? `<img src="${p.image_path}" alt="${p.name}">` 
+          : `<div style="height:400px; display:flex; align-items:center; justify-content:center; color:#94a3b8;">No Image</div>`}
+      </div>
+      
+      <div class="product-info">
+        <span style="font-size:0.8rem; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:1px;">${p.category}</span>
+        
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-top:10px;">
+          <h1 style="font-family:var(--serif); font-size:2rem; line-height:1.2; margin-bottom:10px;">${p.name}</h1>
+          <button onclick="toggleWishlist(${p.id}, '${esc(p.name)}', ${p.price}, '${p.image_path || ''}')" 
+                  style="background:none; border:none; cursor:pointer; font-size:1.8rem; color:var(--danger); padding:0;">
+            &#10084;
+          </button>
+        </div>
+        
+        <div style="margin-bottom: 15px;">
+          <span class="stars">★★★★★</span> 
+          <span style="font-size:0.85rem; color:var(--muted);">(12 Reviews)</span>
+        </div>
+
+        <div class="price">KES ${Number(p.price).toLocaleString()}</div>
+        
+        <div style="font-weight: 700; margin-bottom: 20px; color: ${p.stock > 0 ? 'var(--green)' : 'var(--danger)'};">
+          ${p.stock > 0 ? 'In Stock' : 'Out of Stock'}
+        </div>
+
+        <p class="desc">${p.description || 'Experience the ultimate quality with this beautifully designed homeware product, perfect for modern living.'}</p>
+
+        <!-- QUANTITY & ADD TO CART -->
+        <div style="display: flex; gap: 10px; margin-bottom: 15px;">
+          <input type="number" id="qtyInput" min="1" max="${p.stock}" value="1" 
+                 style="width: 80px; padding: 12px; text-align: center; border: 1px solid var(--border); border-radius: 8px; font-weight: bold; font-size: 1.1rem;">
+          
+          <button class="btn-primary" onclick="addCustomToCart(${p.id}, '${esc(p.name)}', ${p.price}, '${p.image_path || ''}', ${p.stock})" 
+                  style="flex: 1; justify-content: center; padding: 12px; font-size: 1.1rem;"
+                  ${p.stock < 1 ? 'disabled' : ''}>
+            ${p.stock > 0 ? 'Add to Cart' : 'Out of Stock'}
+          </button>
+        </div>
+        
+        <a href="https://wa.me/254759927503" target="_blank" class="btn-outline" style="display:block; text-align:center; padding:12px; border-radius:8px; border:1px solid var(--border); font-weight:600; margin-top: 10px;">
+          Ask about this product on WhatsApp
+        </a>
+      </div>
+    </div>
+
+    <!-- Reviews Section -->
+    <div class="reviews-section">
+      <h3 style="font-family:var(--serif); font-size:1.5rem; margin-bottom:15px;">Customer Reviews</h3>
+      
+      <div class="review">
+        <div class="stars">★★★★★</div>
+        <strong>Michelle W.</strong> <span style="color:var(--muted); font-size:0.8rem;">- 2 days ago</span>
+        <p style="font-size:0.9rem; margin-top:5px;">Absolutely love this product! The quality is amazing and delivery was super fast.</p>
+      </div>
+
+      <div class="review">
+        <div class="stars">★★★★☆</div>
+        <strong>Brian K.</strong> <span style="color:var(--muted); font-size:0.8rem;">- 1 week ago</span>
+        <p style="font-size:0.9rem; margin-top:5px;">Very durable and exactly as described. Highly recommend ZELVANI.</p>
+      </div>
+    </div>
+  `;
+}
+
+function renderRecommended(items) {
+  const box = document.getElementById('recommendedProducts');
+  if (!items.length) { box.innerHTML = '<p style="color:var(--muted);">No recommendations yet.</p>'; return; }
+
+  box.innerHTML = items.map((p) => `
+    <div class="card" onclick="window.location.href='/product.html?id=${p.id}'" style="cursor:pointer;">
+      <div class="thumb">
+        ${p.image_path 
+          ? `<img src="${p.image_path}" alt="${p.name}" loading="lazy">` 
+          : `<div style="height:100%; display:flex; align-items:center; justify-content:center; color:#94a3b8;">No Image</div>`}
+        <span class="tag">${esc(p.category)}</span>
+      </div>
+      <div class="name">${esc(p.name)}</div>
+      <div class="bottom">
+        <div class="price">KES ${Number(p.price).toLocaleString()}</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+// Custom Add to Cart with exact quantity
+function addCustomToCart(id, name, price, image_path, stock) {
+  if (stock < 1) return;
+  
+  const qtyInput = document.getElementById('qtyInput');
+  const qty = parseInt(qtyInput.value) || 1;
+
+  if (qty > stock) {
+    toast(`Only ${stock} items available in stock`, 'err');
+    return;
+  }
+  if (qty < 1) {
+    toast(`Please enter a valid quantity`, 'err');
+    return;
+  }
+
+  Cart.add({ id, name, price, image_path }, qty);
+  toast(`Added ${qty} x "${name}" to cart`, 'ok');
+}
+
+function esc(s) {
+  return String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+</script>
+</body>
+</html>

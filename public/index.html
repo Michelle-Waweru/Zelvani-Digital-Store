@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ZELVANI Digital Store — Homeware Marketplace</title>
+<link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+<!-- Header -->
+<header>
+  <a href="/index.html" class="logo">ZELVANI</a>
+  
+  <nav class="header-nav">
+    <a href="#">Shop</a>
+    <a href="#">Bestsellers</a>
+    <a href="#">Gallery</a>
+    <a href="#">About</a>
+  </nav>
+
+  <!-- Search bar in header -->
+  <div class="search-bar">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" stroke-width="2" style="margin-right:8px;"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+    <input id="search" placeholder="Search in products..." oninput="debouncedSearch()">
+  </div>
+
+  <div class="header-icons" id="header-auth-area">
+    <!-- Filled by JS (Cart and Menu) -->
+  </div>
+</header>
+
+<!-- Main Content -->
+<div class="container">
+  
+  <!-- Hero Section -->
+  <section class="hero">
+    <div class="hero-content">
+      <div class="hero-badge">Eco-Friendly Homeware</div>
+      <h2>Quality Kitchenware for a <em>modern home</em></h2>
+      <p>Upgrade your kitchen with our durable, beautifully designed cookware, cutlery sets, and tableware for every home in Kenya.</p>
+      <button class="btn-primary" onclick="document.getElementById('search').focus();">
+        Shop now
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+      </button>
+    </div>
+    <div class="hero-image">
+      <img src="https://images.unsplash.com/photo-1556911220-e15b29be8c8f?q=80&w=1000&auto=format&fit=crop" alt="Kitchenware">
+    </div>
+  </section>
+
+  <!-- Category Pills -->
+  <div class="categories" id="category-pills" style="display:flex; gap:10px; overflow-x:auto; margin-bottom:20px;">
+    <!-- Filled by JS -->
+  </div>
+
+  <!-- Products Section -->
+  <div class="section-header">
+    <div>
+      <h3>Eco Essentials Planet-Friendly</h3>
+      <p>Bestselling Products</p>
+    </div>
+    <span class="view-all">More products →</span>
+  </div>
+
+  <div id="products" class="grid"></div>
+
+ 
+</div>
+
+<!-- Footer -->
+<footer>
+  <div class="footer-content">
+    <div>
+      <div class="footer-logo">ZELVANI</div>
+      <p class="footer-desc">Affordable, durable, and stylish kitchen utensils and homeware products for every household across Kenya.</p>
+    </div>
+    
+    <div class="footer-section">
+      <h4>Contact Us</h4>
+      <ul>
+        
+        <li>(+254)759 927 503</li>
+        <li>Deliveries Available (at a fee)</li>
+      </ul>
+    </div>
+
+    <div class="footer-section">
+      <h4>Categories</h4>
+      <ul>
+        <li>Stainless Steel Cookware</li>
+        <li>Cutlery & Fork Sets</li>
+        <li>Ceramic & Melamine Bowls</li>
+        <li>Food Storage Containers</li>
+        <li>Electronics</li>
+        <li>Kitchen Appliances</li>
+      </ul>
+    </div>
+
+       </a>
+    </div>
+  </div>
+  <div class="copyright">
+    © 2026 ZELVANI Digital Store. All Rights Reserved.
+  </div>
+</footer>
+
+<!-- Checkout Modal -->
+<div class="modal" id="checkoutModal">
+  <div class="box">
+    <h3 style="font-size:1.4rem; margin-bottom:10px;">Pay</h3>
+    <p style="color:var(--muted); font-size:0.85rem; margin-bottom:15px;">Enter your phone number. A prompt will appear on your phone.</p>
+       <div class="field">
+      <label>Phone Number</label>
+      <input id="Phone" placeholder="07XX XXX XXX">
+    </div>
+
+    <!-- ADD THE COUNTY DROPDOWN HERE -->
+    <div class="field" style="margin-top: 15px;">
+      <label>Delivery County</label>
+      <select id="deliveryCounty" style="width:100%; padding:12px; border:1px solid var(--border); border-radius:8px; font-family:var(--sans); font-size:0.95rem; background:#fff;">
+        <option value="">Select your county...</option>
+        <option value="Baringo">Baringo</option>
+        <option value="Bomet">Bomet</option>
+        <option value="Bungoma">Bungoma</option>
+        <option value="Busia">Busia</option>
+        <option value="Elgeyo-Marakwet">Elgeyo-Marakwet</option>
+        <option value="Embu">Embu</option>
+        <option value="Garissa">Garissa</option>
+        <option value="Homa Bay">Homa Bay</option>
+        <option value="Isiolo">Isiolo</option>
+        <option value="Kajiado">Kajiado</option>
+        <option value="Kakamega">Kakamega</option>
+        <option value="Kericho">Kericho</option>
+        <option value="Kiambu">Kiambu</option>
+        <option value="Kilifi">Kilifi</option>
+        <option value="Kirinyaga">Kirinyaga</option>
+        <option value="Kisii">Kisii</option>
+        <option value="Kisumu">Kisumu</option>
+        <option value="Kitui">Kitui</option>
+        <option value="Kwale">Kwale</option>
+        <option value="Laikipia">Laikipia</option>
+        <option value="Lamu">Lamu</option>
+        <option value="Machakos">Machakos</option>
+        <option value="Makueni">Makueni</option>
+        <option value="Mandera">Mandera</option>
+        <option value="Marsabit">Marsabit</option>
+        <option value="Meru">Meru</option>
+        <option value="Migori">Migori</option>
+        <option value="Mombasa">Mombasa</option>
+        <option value="Murang'a">Murang'a</option>
+        <option value="Nairobi">Nairobi</option>
+        <option value="Nakuru">Nakuru</option>
+        <option value="Nandi">Nandi</option>
+        <option value="Narok">Narok</option>
+        <option value="Nyamira">Nyamira</option>
+        <option value="Nyandarua">Nyandarua</option>
+        <option value="Nyeri">Nyeri</option>
+        <option value="Samburu">Samburu</option>
+        <option value="Siaya">Siaya</option>
+        <option value="Taita-Taveta">Taita-Taveta</option>
+        <option value="Tana River">Tana River</option>
+        <option value="Tharaka-Nithi">Tharaka-Nithi</option>
+        <option value="Trans Nzoia">Trans Nzoia</option>
+        <option value="Turkana">Turkana</option>
+        <option value="Uasin Gishu">Uasin Gishu</option>
+        <option value="Vihiga">Vihiga</option>
+        <option value="Wajir">Wajir</option>
+        <option value="West Pokot">West Pokot</option>
+      </select>
+    </div>
+    <!-- END COUNTY DROPDOWN -->
+    <div style="display:flex; justify-content:space-between; font-weight:700; font-size:1.2rem; margin:15px 0;">
+      <span>Total</span><span id="modalTotal"></span>
+    </div>
+    <div id="payStatus" style="margin:10px 0; font-size:0.9rem;"></div>
+    <button class="btn-primary" id="payBtn" style="width:100%; justify-content:center;">Send STK Push</button>
+    <button id="closeModal" style="width:100%; margin-top:10px; padding:12px; background:var(--bg); border:1px solid var(--border); border-radius:8px; cursor:pointer;">Cancel</button>
+  </div>
+</div>
+
+<!-- My Orders Modal -->
+<div id="ordersModal" class="modal">
+  <div class="box">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+      <h3 style="font-family: var(--serif); font-size: 1.5rem; color: var(--text);">My Orders</h3>
+      <button onclick="document.getElementById('ordersModal').classList.remove('show')" style="background: none; border: none; font-size: 1.5rem; cursor: pointer; color: var(--muted);">&times;</button>
+    </div>
+    
+    <div id="ordersBody" style="max-height: 60vh; overflow-y: auto;">
+      <!-- Orders will be loaded here by JavaScript -->
+      <p style="text-align: center; color: var(--muted); padding: 20px;">Loading orders...</p>
+    </div>
+    
+    <button class="btn-primary" style="width: 100%; justify-content: center; margin-top: 15px; padding: 12px;" onclick="document.getElementById('ordersModal').classList.remove('show')">Close</button>
+  </div>
+</div>
+
+<!-- Sliding Sidebar Menu -->
+<div id="sidebar-overlay" class="sidebar-overlay" onclick="toggleSidebar()"></div>
+<div id="sidebar" class="sidebar">
+  <div class="sidebar-header">
+    <h2 style="font-family:var(--serif);">ZELVANI</h2>
+    <button onclick="toggleSidebar()" style="background:none; border:none; font-size:1.5rem; cursor:pointer;">✕</button>
+  </div>
+  <div id="sidebar-content"></div>
+</div>
+
+<!-- Floating WhatsApp Button -->
+<a href="https://wa.me/254759927503" target="_blank" class="floating-wa">
+  <svg viewBox="0 0 24 24" width="30" height="30" fill="white">
+    <path d="M12.04 2c-5.46 0-9.91 4.45-9.91 9.91 0 1.75.46 3.45 1.32 4.95l-1.41 5.15 5.27-1.38c1.45.79 3.08 1.21 4.73 1.21 5.46 0 9.91-4.45 9.91-9.91s-4.45-9.93-9.91-9.93zm5.46 14.16c-.23.64-1.34 1.23-1.85 1.3-.51.07-1.17.12-3.49-.9-2.77-1.2-4.51-4.05-4.65-4.24-.14-.19-1.11-1.48-1.11-2.82 0-1.34.7-2 .95-2.27.25-.27.55-.34.74-.34.19 0 .38.02.54.02.17 0 .4-.06.62.47.23.56.79 1.92.86 2.06.07.14.12.3.02.49-.1.19-.15.3-.29.47-.14.17-.29.37-.41.5-.14.14-.29.29-.12.57.17.28.75 1.24 1.6 2 1.1.98 2.04 1.29 2.32 1.43.28.14.45.12.61-.07.17-.19.71-.83.9-1.11.19-.28.38-.23.64-.14.26.09 1.65.78 1.93.92.28.14.47.21.54.33.07.11.07.66-.16 1.3z"></path>
+  </svg>
+</a>
+<!-- Bottom Navigation -->
+<div class="bottom-nav">
+  <a href="/index.html" class="nav-item active">
+    <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+    <span>Home</span>
+  </a>
+  <a href="/browse.html" class="nav-item">
+    <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+    <span>Browse</span>
+  </a>
+  <a href="/search.html" class="nav-item">
+    <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+    <span>Search</span>
+  </a>
+  <a href="/cart.html" class="nav-item">
+    <div style="position: relative;">
+      <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path></svg>
+      <span id="navCartCount" class="badge" style="position:absolute; top:-8px; right:-10px; background:var(--green); color:#fff; border-radius:50%; padding:2px 6px; font-size:0.6rem;">0</span>
+    </div>
+    <span>Cart</span>
+  </a>
+  <a href="/account.html" class="nav-item">
+    <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+    <span>Account</span>
+  </a>
+</div>
+
+<script src="/js/api.js"></script>
+<script src="/js/shop.js"></script>
+</body>
+</html>
